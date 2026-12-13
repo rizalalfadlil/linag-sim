@@ -8,7 +8,7 @@ import { Arw, Matrix, Sym, Vector } from "./components/Matrix";
 
 function App() {
   const [currentPage, setCurrentPage] = useState(0);
-  const members = ["Hafidz Rizal Al-Fadlil", "Todo"];
+  const members = ["Hafidz Rizal Al-Fadlil", "Hilman Ardiansyah"];
   const pages = [
     <TitleSlide
       title="implementasi aljabar linear dalam informatika"
