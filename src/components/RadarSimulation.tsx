@@ -1,3 +1,4 @@
+import { Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 const WIDTH = 300
@@ -5,7 +6,7 @@ const HEIGHT = 400
 const LANES = [55, 150, 245]
 const SENSOR_RANGE = 250
 const EVADE_THRESHOLD = 155
-const button = 'border p-2 px-4  bg-neutral-700 text-white hover:bg-neutral-800 transition-all duration-300 border-neutral-300 rounded-md'
+const button = 'border p-4  bg-neutral-700 text-white hover:bg-neutral-800 transition-all duration-300 border-neutral-300 rounded-md'
 
 type Enemy = { lane: number; x: number; y: number; w: number; h: number; color: string }
 type RadarState = {
@@ -217,65 +218,66 @@ export function RadarSimulation() {
       : ['AMAN', 'bg-emerald-500/20 text-emerald-500 border-emerald-500/30']
 
   return (
-      <section className='min-h-dvh max-w-5xl mx-auto'>
-        <div className="flex w-full">
-          <div className='w-1/2 relative flex flex-col'>
-            <div className="grid grid-cols-3 gap-3 text-center mb-4 font-mono">
-              {(['left', 'center', 'right'] as const).map((key, index) => {
-                const blocked = (key === 'left' && telemetry.playerX <= 55) || (key === 'right' && telemetry.playerX >= 245)
-                return <div key={key} className="">
-                  <div className="mb-1">Sensor {['Kiri', 'Depan', 'Kanan'][index]}</div>
-                  <div className={`text-2xl font-bold ${blocked ? 'text-slate-600' : rayClass(telemetry[key])}`}>{blocked ? '-' : `${telemetry[key]} m`}</div>
-                </div>
-              })}
-            </div>
-            <canvas ref={canvasRef} className="w-full grow block" aria-label="Simulasi radar tabrakan" />
-            {frameState.crashed && (
-              <div className="absolute inset-0 bg-red-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
-                <div className="text-red-400 font-mono text-2xl font-bold mb-2">TABRAKAN!</div>
-                <p className="text-sm text-slate-300 mb-4 font-mono">{crashMessage}</p>
-                <button onClick={reset} className="px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-semibold rounded-xl transition shadow-lg">Mulai Ulang</button>
+    <section className='min-h-dvh max-w-5xl mx-auto'>
+      <div className="flex w-full">
+        <div className='w-1/2 relative flex flex-col'>
+          <div className="grid grid-cols-3 gap-3 text-center mb-4 font-mono">
+            {(['left', 'center', 'right'] as const).map((key, index) => {
+              const blocked = (key === 'left' && telemetry.playerX <= 55) || (key === 'right' && telemetry.playerX >= 245)
+              return <div key={key} className="">
+                <div className="mb-1">Sensor {['Kiri', 'Depan', 'Kanan'][index]}</div>
+                <div className={`text-2xl font-bold ${blocked ? 'text-slate-600' : rayClass(telemetry[key])}`}>{blocked ? '-' : `${telemetry[key]} m`}</div>
               </div>
-            )}
-            <div className='grid grid-cols-2 p-2 gap-2'>
-              <div className=''>
-                <label htmlFor="text-lg">Kecepatan Relatif (V_rel) :</label>
-                <div className='flex p-2 gap-4 items-center'>
-                  <button onClick={() => setSpeed(speed > 2 ? speed - 1 : 2)} className={`px-2 border rounded p-4 bg-neutral-200 border-neutral-300 text-lg`}>-</button>
-                  <span className="text-2xl">{speed}0 KM/j</span>
-                  <button onClick={() => setSpeed(speed < 7 ? speed + 1 : 7)} className={`px-2 border rounded p-4 bg-neutral-200 border-neutral-300 text-lg`}>+</button>
-                </div>
-              </div>
-              <div className='flex flex-col'>
-                <p>Status :</p>
-                <span className={`px-2.5 py-1 rounded-md w-full font-mono flex items-center justify-center text-xl grow font-bold border ${status[1]}`}>{status[0]}</span>
-              </div>
-            </div>
+            })}
           </div>
-          <div className='space-y-8  p-8 grow flex flex-col justify-center'>
-            <button onClick={togglePause} className={` ${button}`}>
-              {frameState.paused ? '▶ Lanjut' : '⏸ Jeda'}
-            </button>
-            <div className='space-y-4 '>
-              <h1 className='font-bold text-xl'>Sistem Penghindar Otomatis</h1>
-              <div className="flex items-center gap-2">
-                <input type="checkbox" className='size-6' checked={autoEvade} onChange={event => setAutoEvade(event.target.checked)} />
-                <span className='text-lg'>aktifkan sistem</span>
+          <canvas ref={canvasRef} className="w-full grow block" aria-label="Simulasi radar tabrakan" />
+          {frameState.crashed && (
+            <div className="absolute inset-0 bg-red-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+              <div className="text-red-400 font-mono text-2xl font-bold mb-2">TABRAKAN!</div>
+              <p className="text-sm text-slate-300 mb-4 font-mono">{crashMessage}</p>
+              <button onClick={reset} className="px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-semibold rounded-xl transition shadow-lg">Mulai Ulang</button>
+            </div>
+          )}
+          <div className='grid grid-cols-2 p-2 gap-2'>
+            <div className=''>
+              <label htmlFor="text-lg">Kecepatan Relatif (V_rel) :</label>
+              <div className='flex p-2 gap-4 items-center'>
+                <button onClick={() => setSpeed(speed > 2 ? speed - 1 : 2)} className={`px-2 border rounded p-4 bg-neutral-200 border-neutral-300 text-lg`}>-</button>
+                <span className="text-2xl">{speed}0 KM/j</span>
+                <button onClick={() => setSpeed(speed < 7 ? speed + 1 : 7)} className={`px-2 border rounded p-4 bg-neutral-200 border-neutral-300 text-lg`}>+</button>
               </div>
-              {!autoEvade && (<div className='grid grid-cols-2'>
-                <button onClick={() => movePlayer(-1)} className={`${button} flex items-center justify-center gap-1`}><span>←</span></button>
-                <button onClick={() => movePlayer(1)} className={`${button} flex items-center justify-center gap-1`}><span>→</span></button>
-              </div>)}
-              <hr />
-              <div className='space-y-4 w-full'>
-                <VectorCard label="Mobil (P_vehicle)" color="text-sky-400" values={[telemetry.playerX, telemetry.playerY]} />
-                <VectorCard label="Mobil Lain di Lajur Sama (P_object)" color="text-amber-400" values={[telemetry.targetX ?? '-', telemetry.targetY ?? '-']} />
-                <VectorCard label="Selisih (D = P_v - P_o)" color="text-rose-400" values={[telemetry.dx, telemetry.dy]} />
-              </div>
+            </div>
+            <div className='flex flex-col'>
+              <p>Status :</p>
+              <span className={`px-2.5 py-1 rounded-md w-full font-mono flex items-center justify-center text-xl grow font-bold border ${status[1]}`}>{status[0]}</span>
             </div>
           </div>
         </div>
-      </section>
+        <div className='space-y-8  p-8 grow flex flex-col justify-center'>
+          <button onClick={togglePause} className={` ${button} flex items-center justify-center gap-2`}>
+            {frameState.paused ? <Play /> : <Pause />}
+            {frameState.paused ? 'Lanjut' : 'Jeda'}
+          </button>
+          <div className='space-y-4 '>
+            <h1 className='font-bold text-xl'>Sistem Penghindar Otomatis</h1>
+            <div className="flex items-center gap-2">
+              <input type="checkbox" className='size-6' checked={autoEvade} onChange={event => setAutoEvade(event.target.checked)} />
+              <span className='text-lg'>aktifkan sistem</span>
+            </div>
+            {!autoEvade && (<div className='grid grid-cols-2'>
+              <button onClick={() => movePlayer(-1)} className={`${button} flex items-center justify-center gap-1`}><span>←</span></button>
+              <button onClick={() => movePlayer(1)} className={`${button} flex items-center justify-center gap-1`}><span>→</span></button>
+            </div>)}
+            <hr />
+            <div className='space-y-4 w-full'>
+              <VectorCard label="Mobil (P_vehicle)" color="text-sky-400" values={[telemetry.playerX, telemetry.playerY]} />
+              <VectorCard label="Mobil Lain di Lajur Sama (P_object)" color="text-amber-400" values={[telemetry.targetX ?? '-', telemetry.targetY ?? '-']} />
+              <VectorCard label="Selisih (D = P_v - P_o)" color="text-rose-400" values={[telemetry.dx, telemetry.dy]} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }
 

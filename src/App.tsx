@@ -1,13 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RadarSimulation } from "./components/RadarSimulation";
 import { RpgSimulation } from "./components/RpgSimulation";
-import { ArrowBigLeft, ArrowBigRight } from "lucide-react";
+import { ArrowBigLeft, ArrowBigRight, Expand, Shrink } from "lucide-react";
 import TitleSlide from "./components/TItleSlide";
 import Slide from "./components/Slide";
 import { Arw, Matrix, Sym, Vector } from "./components/Matrix";
 
 function App() {
   const [currentPage, setCurrentPage] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    handleFullscreenChange();
+
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    };
+  }, []);
+
   const members = ["Hafidz Rizal Al-Fadlil", "Hilman Ardiansyah", "Rikky Salman"];
   const pages = [
     <TitleSlide
@@ -337,12 +352,13 @@ function App() {
         </>
       }
     />,
-    <TitleSlide title="Terima Kasih"/>
+    <TitleSlide title="Terima Kasih" />
   ];
+
   return (
     <div className="min-h-dvh flex flex-col relative">
       <main className="flex-1 *:p-8 *:min-h-dvh">{pages[currentPage]}</main>
-      <div className="fixed w-full bottom-0 pointer-events-none opacity-5 hover:opacity-100 transition-all duration-500">
+      <div className="fixed w-full bottom-0 pointer-events-none opacity-20 hover:opacity-100 transition-all duration-500">
         <div className="w-full flex max-w-7xl justify-center items-center p-4 gap-4 mx-auto *:pointer-events-auto">
           <button
             onClick={() => setCurrentPage(currentPage - 1)}
@@ -353,6 +369,18 @@ function App() {
           </button>
           <button className="cursor-default bg-slate-800 text-white border border-slate-600 grid place-content-center rounded-xl p-4">
             {currentPage + 1} / {pages.length}
+          </button>
+          <button
+            onClick={() => {
+              if (document.fullscreenElement) {
+                document.exitFullscreen();
+              } else {
+                document.documentElement.requestFullscreen();
+              }
+            }}
+            className="bg-slate-800 disabled:bg-neutral-500 text-white hover:bg-slate-900 border border-slate-600 grid place-content-center rounded-xl p-4"
+          >
+            {isFullscreen ? <Shrink /> : <Expand />}
           </button>
           <button
             onClick={() => setCurrentPage(currentPage + 1)}
